@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerta de Seguridad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000000, #1a0000);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .warning-header {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #ff4444;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        .warning-title {
+            font-size: 2.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            animation: blink 2s infinite;
+        }
+
+        .surveillance-message {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ff4444;
+            margin: 25px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .camera-container {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            margin: 20px auto;
+            border: 4px solid #ff0000;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
+        }
+
+        #cameraFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,0,0,0.1), rgba(0,0,0,0.3));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .reflection-message {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 5px solid #ff4444;
+            text-align: left;
+        }
+
+        .reflection-title {
+            color: #ff4444;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .reflection-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .security-tips {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.7; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .recording-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #ff0000;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: blink 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="warning-header pulse">
+            <div class="warning-title">⚠ ALERTA DE SEGURIDAD ⚠</div>
+        </div>
+
+        <div class="surveillance-message">
+            <span class="recording-indicator"></span>
+            ¡TE ESTOY VIGILANDO!
+            <span class="recording-indicator"></span>
+        </div>
+
+        <div class="camera-container">
+            <video id="cameraFeed" autoplay playsinline></video>
+            <div class="camera-overlay" id="cameraOverlay">
+                CÁMARA FRONTAL ACTIVADA<br>
+                MODO VIGILANCIA
+            </div>
+        </div>
+
+        <div class="reflection-message">
+            <div class="reflection-title">💭 REFLEXIÓN</div>
+            <p class="reflection-text">
+                <strong>¿Te asustaste?</strong> Esto es solo una simulación, pero podría haber sido real.
+            </p>
+            <p class="reflection-text">
+                <strong>Los códigos QR maliciosos</strong> pueden acceder a tu cámara, micrófono, ubicación y datos personales sin tu permiso.
+            </p>
+            <p class="reflection-text">
+                <strong>Esta demostración te muestra</strong> lo fácil que puede ser engañar a alguien para que active su cámara sin saberlo.
+            </p>
+
+            <div class="security-tips">
+                <strong>🔒 CONSEJOS DE SEGURIDAD:</strong><br>
+                • Verifica la fuente del QR antes de escanear<br>
+                • No escanees códigos en lugares públicos sospechosos<br>
+                • Mantén tu software actualizado<br>
+                • Revisa los permisos que das a las aplicaciones
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const cameraFeed = document.getElementById('cameraFeed');
+        const cameraOverlay = document.getElementById('cameraOverlay');
+
+        // Función para activar la cámara frontal
+        async function activateFrontCamera() {
+            try {
+                // Solicitar acceso a la cámara frontal
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user', // Cámara frontal
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                // Conectar el stream al elemento video
+                cameraFeed.srcObject = stream;
+                
+                // Ocultar el overlay después de 3 segundos
+                setTimeout(() => {
+                    cameraOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        cameraOverlay.style.display = 'none';
+                    }, 1000);
+                }, 3000);
+
+                // Efecto de sonido simulado (sin audio real para evitar molestias)
+                simulateSoundEffects();
+
+            } catch (error) {
+                console.error('Error al acceder a la cámara:', error);
+                cameraOverlay.innerHTML = '❌ Cámara no disponible<br>Modo simulación activado';
+                simulateCamera();
+            }
+        }
+
+        // Simular efectos de sonido
+        function simulateSoundEffects() {
+            const messages = [
+                "🔊 Sonido de cámara activada",
+                "🔊 Click de vigilancia",
+                "🔊 Zumbido de seguridad"
+            ];
+            
+            messages.forEach((message, index) => {
+                setTimeout(() => {
+                    console.log(message); // Solo se muestra en consola
+                }, index * 1500);
+            });
+        }
+
+        // Simular cámara si no hay acceso real
+        function simulateCamera() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00'];
+            let currentColor = 0;
+            
+            setInterval(() => {
+                cameraOverlay.style.backgroundColor = colors[currentColor] + '20';
+                currentColor = (currentColor + 1) % colors.length;
+            }, 1000);
+        }
+
+        // Efectos visuales adicionales
+        function addVisualEffects() {
+            // Efecto de parpadeo en el título
+            setInterval(() => {
+                document.querySelector('.warning-title').style.textShadow = 
+                    Math.random() > 0.5 ? 
+                    '0 0 20px rgba(255, 255, 255, 0.9)' : 
+                    '0 0 30px rgba(255, 0, 0, 0.8)';
+            }, 500);
+
+            // Mensaje cambiante en el overlay
+            const messages = [
+                "VIGILANDO...",
+                "CÁMARA ACTIVA",
+                "GRABANDO...",
+                "MODO SEGURIDAD"
+            ];
+            let messageIndex = 0;
+            
+            setInterval(() => {
+                if (cameraOverlay.style.display !== 'none') {
+                    cameraOverlay.innerHTML = messages[messageIndex] + "<br>TE ESTOY OBSERVANDO";
+                    messageIndex = (messageIndex + 1) % messages.length;
+                }
+            }, 2000);
+        }
+
+        // Inicializar cuando la página cargue
+        window.addEventListener('load', () => {
+            // Activar la cámara frontal
+            activateFrontCamera();
+            
+            // Añadir efectos visuales
+            addVisualEffects();
+            
+            // Mostrar mensaje de consola
+            console.log('🚨 Modo vigilancia activado - Esta es una demostración educativa');
+        });
+
+        // Prevenir el cierre fácil
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '¿Estás seguro de que quieres salir? El modo vigilancia se desactivará.';
+        });
+    </script>
+</body>
+</html>
